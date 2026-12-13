@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarea: Introducción a las hojas de cálculo · Digitalización 4º ESO</title>
+<meta name="author" content="Carlos Alberto Toledo">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{--verde:#188038;--verde-claro:#e6f4ea;--tinta:#1f2933;--gris:#5f6b76;--linea:#d7dde3;--fondo:#f7f9f8;--azul:#1a73e8;--rojo:#d93025;--amarillo:#fef7e0;--naranja:#e37400}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Ubuntu,Arial,sans-serif;color:var(--tinta);background:var(--fondo);line-height:1.55}
+  header{background:var(--verde);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  header h1{margin:0;font-size:1.1rem}
+  header button{background:#fff;color:var(--verde);border:none;border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer}
+  main{max-width:860px;margin:0 auto;padding:22px 18px 60px}
+  .bloque{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:22px 24px;margin-bottom:18px}
+  h2{color:var(--verde);margin:0 0 10px;font-size:1.3rem}
+  .aviso{background:var(--amarillo);border-left:5px solid var(--naranja);padding:12px 16px;border-radius:6px;margin:12px 0;font-size:.95rem}
+  label.campo{display:block;margin:10px 0 4px;font-weight:600}
+  input[type=text],select{font-size:1rem;padding:8px 10px;border:1px solid #aab2ba;border-radius:6px;font-family:inherit}
+  input.ancho{width:100%;max-width:420px}
+  .btn{background:var(--verde);color:#fff;border:none;padding:11px 20px;border-radius:8px;font-size:1rem;cursor:pointer;font-weight:600}
+  .btn:disabled{opacity:.4;cursor:default}
+  .pregunta{border-top:1px solid var(--linea);padding-top:16px;margin-top:16px}
+  .pregunta:first-of-type{border-top:none;margin-top:0;padding-top:0}
+  .enunciado{font-weight:600;margin-bottom:6px}
+  .enunciado .pts{font-weight:400;color:var(--gris);font-size:.85rem}
+  .ayuda{font-size:.87rem;color:var(--gris);margin:-2px 0 6px}
+  textarea{width:100%;min-height:90px;font-size:1rem;font-family:inherit;padding:10px;border:1px solid #aab2ba;border-radius:8px;resize:vertical;line-height:1.5}
+  textarea:focus,input:focus,select:focus{outline:2px solid var(--azul);outline-offset:0;border-color:var(--azul)}
+  .contador{font-size:.8rem;color:var(--gris);text-align:right}
+  .contador.ok{color:var(--verde)}
+  .sub{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:start;margin-top:6px}
+  .sub b{padding-top:8px}
+  .sub textarea{min-height:56px}
+  .rejilla{border-collapse:collapse;user-select:none;touch-action:none;font-size:13px;margin-top:6px}
+  .rejilla td,.rejilla th{border:1px solid #d0d4d8;width:46px;height:25px;text-align:center;padding:0}
+  .rejilla th{background:#f1f3f4;color:#555;font-weight:500}
+  .rejilla td{cursor:cell;background:#fff}
+  .rejilla td.r{background:#d3e3fd}
+  .rejilla td.a{outline:2px solid var(--azul);outline-offset:-2px}
+  .selinfo{font-family:Consolas,"Ubuntu Mono",monospace;color:var(--azul);font-weight:700;margin-top:6px}
+  table.tipos{border-collapse:collapse;margin-top:6px}
+  table.tipos td{padding:6px 10px;border-bottom:1px solid var(--linea)}
+  table.tipos .dato{font-family:Arial,sans-serif;border:1px solid #aab2ba;padding:5px 10px;min-width:150px;background:#fff}
+  .opciones label{display:block;padding:7px 10px;border:1px solid var(--linea);border-radius:8px;margin:5px 0;cursor:pointer}
+  .opciones label:hover{border-color:var(--azul)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--rojo);color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;transition:.3s;z-index:20;max-width:90vw;text-align:center}
+  .toast.ver{transform:translateX(-50%) translateY(0)}
+  #apuntesCapa{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:30;padding:20px}
+  #apuntesCapa.ver{display:flex;flex-direction:column}
+  #apuntesCapa .barra{background:#fff;padding:8px 12px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center}
+  #apuntesCapa iframe{flex:1;border:none;background:#fff;border-radius:0 0 10px 10px}
+  .oculto{display:none}
+  .resumen{background:var(--verde-claro);border-radius:8px;padding:12px 16px;margin:12px 0}
+  footer{text-align:center;color:var(--gris);font-size:.85rem;padding:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="tituloTarea">Tarea</h1>
+  <button id="btnApuntes" type="button">📖 Consultar apuntes</button>
+</header>
+
+<main>
+  <!-- ========== DATOS DEL ALUMNO ========== -->
+  <div class="bloque" id="bloqueInicio">
+    <h2>Antes de empezar</h2>
+    <div class="aviso">
+      ✍️ <b>Esta tarea se responde escribiendo con tus propias palabras.</b> En las cajas de texto <b>no se puede pegar</b> ni arrastrar texto.<br>
+      📖 Si necesitas mirar los apuntes, usa el botón <b>“Consultar apuntes”</b> de arriba. <b>No cambies de pestaña ni de ventana</b>: la tarea registra cuántas veces sales de ella y el PDF final lo indica.
+    </div>
+    <label class="campo" for="nombre">Nombre y apellidos</label>
+    <input type="text" id="nombre" class="ancho" autocomplete="off">
+    <label class="campo" for="grupo">Grupo</label>
+    <select id="grupo"></select>
+    <p><button class="btn" id="btnEmpezar" type="button" disabled>Empezar la tarea</button></p>
+  </div>
+
+  <div id="tarea" class="oculto">
+    <!-- ========== PARTE 1 ========== -->
+    <div class="bloque">
+      <h2>Parte 1: Responde con tus palabras</h2>
+      <p class="ayuda">Escribe frases completas. Las respuestas muy cortas no cuentan. Esta parte la corrige el profesor.</p>
+
+      <div class="pregunta">
+        <div class="enunciado">1. ¿Qué es una hoja de cálculo?</div>
+        <textarea data-q="p1" data-min="60"></textarea><div class="contador"></div>
+      </div>
+
+      <div class="pregunta">
+        <div class="enunciado">2. ¿Qué se puede hacer con una hoja de cálculo? Menciona al menos tres cosas.</div>
+        <textarea data-q="p2" data-min="60"></textarea><div class="contador"></div>
+      </div>
+
+      <div class="pregunta">
+        <div class="enunciado">3. Explica qué es cada uno de estos elementos y cómo se nombra:</div>
+        <div class="sub">
+          <b>Celda</b><div><textarea data-q="p3a" data-min="25"></textarea><div class="contador"></div></div>
+          <b>Fila</b><div><textarea data-q="p3b" data-min="25"></textarea><div class="contador"></div></div>
+          <b>Columna</b><div><textarea data-q="p3c" data-min="25"></textarea><div class="contador"></div></div>
+          <b>Rango</b><div><textarea data-q="p3d" data-min="25"></textarea><div class="contador"></div></div>
+        </div>
+      </div>
+
+      <div class="pregunta">
+        <div class="enunciado">4. Explica dos ventajas de Google Sheets frente a una hoja de cálculo que hay que instalar.</div>
+        <textarea data-q="p4" data-min="50"></textarea><div class="contador"></div>
+      </div>
+
+      <div class="pregunta">
+        <div class="enunciado">5. Piensa en <u>tu vida</u>: ¿para qué usarías tú una hoja de cálculo? Explica qué pondrías en cada columna.</div>
+        <p class="ayuda">Ejemplo de cómo empezar: “Yo la usaría para… En la columna A pondría… en la B…”</p>
+        <textarea data-q="p5" data-min="80"></textarea><div class="contador"></div>
+      </div>
+    </div>
+
+    <!-- ========== PARTE 2 ========== -->
+    <div class="bloque">
+      <h2>Parte 2: Celdas y rangos <span class="pts" style="font-size:.85rem;color:var(--gris);font-weight:400">(autocorregible)</span></h2>
+      <p class="ayuda">Tus preguntas son distintas a las de tus compañeros.</p>
+
+      <div class="pregunta">
+        <div class="enunciado" id="e6"></div>
+        <input type="text" data-q="a6" autocomplete="off" spellcheck="false" placeholder="Escribe el nombre del rango" style="width:220px;font-family:Consolas,monospace">
+      </div>
+
+      <div class="pregunta">
+        <div class="enunciado" id="e7"></div>
+        <input type="text" data-q="a7" autocomplete="off" inputmode="numeric" placeholder="Número de celdas" style="width:160px">
+      </div>
+
+      <div class="pregunta">
+        <div class="enunciado" id="e8"></div>
+        <table class="rejilla" id="rej8"></table>
+        <div class="selinfo" id="info8">Nada seleccionado</div>
+      </div>
+
+      <div class="pregunta">
+        <div class="enunciado" id="e9"></div>
+        <p class="ayuda">Haz clic en la primera celda y, sin soltar, arrastra hasta la última.</p>
+        <table class="rejilla" id="rej9"></table>
+        <div class="selinfo" id="info9">Nada seleccionado</div>
+      </div>
+    </div>
+
+    <!-- ========== PARTE 3 ========== -->
+    <div class="bloque">
+      <h2>Parte 3: Tipos de datos <span style="font-size:.85rem;color:var(--gris);font-weight:400">(autocorregible)</span></h2>
+
+      <div class="pregunta">
+        <div class="enunciado">10. Escribes estos datos en Google Sheets y pulsas Enter. ¿De qué tipo es cada uno?</div>
+        <table class="tipos" id="tablaTipos"></table>
+      </div>
+
+      <div class="pregunta">
+        <div class="enunciado">11. Por defecto, ¿cómo alinea Google Sheets los números y los textos?</div>
+        <div class="opciones" id="op11"></div>
+      </div>
+
+      <div class="pregunta">
+        <div class="enunciado" id="e12"></div>
+        <div class="opciones" id="op12"></div>
+      </div>
+    </div>
+
+    <!-- ========== ENTREGA ========== -->
+    <div class="bloque">
+      <h2>Entrega</h2>
+      <p>Cuando termines, pulsa el botón. Se descargará un <b>PDF</b> con tus respuestas y tu nota de la parte autocorregible. <b>Sube ese PDF a la tarea de Classroom.</b></p>
+      <div id="resumen"></div>
+      <button class="btn" id="btnPDF" type="button">📄 Terminar y descargar PDF</button>
+    </div>
+  </div>
+</main>
+
+<div id="apuntesCapa">
+  <div class="barra"><b>📖 Apuntes</b><button class="btn" id="cerrarApuntes" type="button" style="padding:6px 14px">Volver a la tarea ✕</button></div>
+  <iframe id="marcoApuntes" title="Apuntes"></iframe>
+</div>
+<div class="toast" id="toast"></div>
+<footer>Digitalización 4º ESO · Carlos Alberto Toledo</footer>
+
+<script>
+/* =====================================================
+   CONFIGURACIÓN (cambia aquí lo que necesites)
+   ===================================================== */
+const CONFIG={
+  titulo:'Tarea 3.1. Hojas de cálculo: Introducción',
+  grupos:['4º ESO A','4º ESO B','4º ESO C','4º ESO D'],
+  apuntes:'apuntes-hojas-calculo.html',
+  profesor:'Carlos Alberto Toledo'
+};
+document.getElementById('tituloTarea').textContent=CONFIG.titulo;
+document.title=CONFIG.titulo+' · Digitalización 4º ESO';
+const selG=document.getElementById('grupo');
+selG.innerHTML='<option value="">— Elige tu grupo —</option>'+CONFIG.grupos.map(g=>`<option>${g}</option>`).join('');
+
+/* ---------- Almacenamiento (por si se recarga la página) ---------- */
+const CLAVE='tarea_hojas_calculo_v1';
+let estado={nombre:'',grupo:'',empezada:false,resp:{},sel:{},pegados:0,salidas:0,segundos:0,teclas:0,inicio:null};
+try{const g=JSON.parse(localStorage.getItem(CLAVE));if(g)estado=Object.assign(estado,g);}catch(e){}
+function guarda(){try{localStorage.setItem(CLAVE,JSON.stringify(estado));}catch(e){}}
+
+/* ---------- Aviso ---------- */
+let tt;
+function aviso(t,bien){const el=document.getElementById('toast');el.style.background=bien?'#188038':'';el.textContent=t;el.classList.add('ver');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('ver'),2600);}
+
+/* ---------- Bloqueo de pegar / arrastrar / autocompletar ---------- */
+function blinda(el){
+  let ultimo=el.value;
+  const bloquea=e=>{e.preventDefault();estado.pegados++;guarda();aviso('🚫 Aquí no se puede pegar. Escribe con tus palabras.');};
+  ['paste','drop'].forEach(ev=>el.addEventListener(ev,bloquea));
+  ['copy','cut','contextmenu','dragstart'].forEach(ev=>el.addEventListener(ev,e=>e.preventDefault()));
+  el.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&['v','V'].includes(e.key)){bloquea(e);return;}
+    if(e.shiftKey&&e.key==='Insert'){bloquea(e);return;}
+    if(e.key.length===1)estado.teclas++;
+  });
+  el.addEventListener('beforeinput',e=>{
+    const t=e.inputType||'';
+    if(t==='insertFromPaste'||t==='insertFromDrop'||t==='insertFromYank'||t==='insertFromPasteAsQuotation'){bloquea(e);}
+  });
+  // Red de seguridad: si aparece de golpe mucho texto (autocompletar, extensiones…), se deshace.
+  el.addEventListener('focus',()=>{ultimo=el.value;});
+  el.addEventListener('input',()=>{
+    if(el.value.length-ultimo.length>12){el.value=ultimo;estado.pegados++;aviso('🚫 Escribe el texto tú mismo/a.');}
+    ultimo=el.value;
+  });
+  el.setAttribute('autocomplete','off');el.setAttribute('autocorrect','off');el.setAttribute('autocapitalize','sentences');
+}
+document.querySelectorAll('textarea, input[type=text]:not(#nombre)').forEach(blinda);
+
+/* ---------- Registro de salidas de la página y tiempo ---------- */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&estado.empezada){estado.salidas++;guarda();}
+  else if(!document.hidden&&estado.empezada&&estado.salidas>0){aviso('⚠️ Has salido de la tarea '+estado.salidas+' vez/veces. Queda registrado en el PDF.');}
+});
+setInterval(()=>{if(estado.empezada&&!document.hidden){estado.segundos++;if(estado.segundos%10===0)guarda();}},1000);
+
+/* ---------- Apuntes en capa (sin salir de la página) ---------- */
+document.getElementById('btnApuntes').onclick=()=>{
+  const f=document.getElementById('marcoApuntes');if(!f.src)f.src=CONFIG.apuntes;
+  document.getElementById('apuntesCapa').classList.add('ver');
+};
+document.getElementById('cerrarApuntes').onclick=()=>document.getElementById('apuntesCapa').classList.remove('ver');
+
+/* ---------- Aleatoriedad a partir del nombre ---------- */
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(semilla){let a=semilla;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const LET='ABCDEFGH';
+let R, P={};
+function entero(a,b){return a+Math.floor(R()*(b-a+1));}
+function baraja(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function rangoAleatorio(maxF){const c1=entero(0,4),c2=entero(c1+1,Math.min(7,c1+3)),r1=entero(1,5),r2=entero(r1+2,Math.min(maxF,r1+7));return{c1,c2,r1,r2,txt:LET[c1]+r1+':'+LET[c2]+r2};}
+
+function generaPreguntas(){
+  R=rng(hash(estado.nombre.trim().toLowerCase()+'|'+estado.grupo));
+  // 6: nombrar un rango
+  const g6=rangoAleatorio(12);P.a6=g6.txt;
+  document.getElementById('e6').innerHTML=`6. Seleccionas un bloque de celdas que empieza en la celda <b>${LET[g6.c1]}${g6.r1}</b> y termina en la <b>${LET[g6.c2]}${g6.r2}</b>. ¿Cómo se nombra ese rango?`;
+  // 7: contar celdas
+  const g7=rangoAleatorio(12);P.a7=(g7.c2-g7.c1+1)*(g7.r2-g7.r1+1);P.t7=g7.txt;
+  document.getElementById('e7').innerHTML=`7. ¿Cuántas celdas tiene el rango <b>${g7.txt}</b>?`;
+  // 8: clic en una celda
+  P.a8=LET[entero(0,7)]+entero(1,10);
+  document.getElementById('e8').innerHTML=`8. Haz clic en la celda <b>${P.a8}</b>.`;
+  // 9: seleccionar un rango
+  const g9=rangoAleatorio(10);P.a9=g9.txt;
+  document.getElementById('e9').innerHTML=`9. Selecciona arrastrando el rango <b>${g9.txt}</b>.`;
+  // 10: tipos de datos
+  const banco={
+    'Número':['3,75','42','1250','0,5'],
+    'Porcentaje':['15%','50%','7,5%'],
+    'Moneda':['12,50 €','3,99 €','250,00 €'],
+    'Fecha':['24-6-01','7/3/2025','15/10/2024'],
+    'Tiempo (hora)':['09:30','14:05','18:45'],
+    'Científico':['1,2E+12','5,73478E+9','3,1E+8'],
+    'Texto':['Hola','Calle Mayor 5','Bocadillo','2º ESO B']
+  };
+  const tipos=Object.keys(banco);
+  P.tipos=baraja(tipos).slice(0,5).map(t=>({dato:banco[t][entero(0,banco[t].length-1)],tipo:t}));
+  document.getElementById('tablaTipos').innerHTML=P.tipos.map((x,i)=>
+    `<tr><td><div class="dato">${x.dato}</div></td><td><select data-q="a10_${i}"><option value="">— Elige —</option>${tipos.map(t=>`<option>${t}</option>`).join('')}</select></td></tr>`).join('');
+  // 11: alineación
+  const op11=baraja(['Números a la derecha y textos a la izquierda','Números a la izquierda y textos a la derecha','Todo centrado','Todo a la izquierda']);
+  P.a11='Números a la derecha y textos a la izquierda';
+  document.getElementById('op11').innerHTML=op11.map(o=>`<label><input type="radio" name="a11" value="${o}"> ${o}</label>`).join('');
+  // 12: formato científico
+  const casos=[['5,73478E+9','5.734.780.000'],['2,5E+6','2.500.000'],['3,1E+8','310.000.000'],['4,72E+7','47.200.000'],['1,08E+5','108.000']];
+  const [ce,correcta]=casos[entero(0,casos.length-1)];
+  const exp=+ce.split('E+')[1], mant=ce.split('E+')[0];
+  const mal1=(parseFloat(mant.replace(',','.'))*exp).toFixed(2).replace('.',',');
+  const malos=[mal1, correcta.replace(/\.\d{3}$/,''), correcta+'.000'];
+  P.a12=correcta;
+  document.getElementById('e12').innerHTML=`12. Una celda muestra <b>${ce}</b>. ¿Qué número es en realidad?`;
+  document.getElementById('op12').innerHTML=baraja([correcta,...malos]).map(o=>`<label><input type="radio" name="a12" value="${o}"> ${o}</label>`).join('');
+  montaRejilla('rej8','info8','sel8',false);
+  montaRejilla('rej9','info9','sel9',true);
+}
+
+/* ---------- Rejillas interactivas ---------- */
+function montaRejilla(id,infoId,clave,permiteRango){
+  const t=document.getElementById(id), NF=10;
+  let h='<tr><th></th>'+[...LET].map(l=>`<th>${l}</th>`).join('')+'</tr>';
+  for(let r=1;r<=NF;r++)h+=`<tr><th>${r}</th>`+[...LET].map((l,i)=>`<td data-c="${i}" data-r="${r}"></td>`).join('')+'</tr>';
+  t.innerHTML=h;
+  let ini=null,arr=false;
+  function pinta(c1,r1,c2,r2){
+    const ca=Math.min(c1,c2),cb=Math.max(c1,c2),ra=Math.min(r1,r2),rb=Math.max(r1,r2);
+    t.querySelectorAll('td').forEach(td=>{const c=+td.dataset.c,r=+td.dataset.r;td.classList.toggle('r',c>=ca&&c<=cb&&r>=ra&&r<=rb);td.classList.toggle('a',c===c1&&r===r1);});
+    const nom=(ca===cb&&ra===rb)?LET[ca]+ra:LET[ca]+ra+':'+LET[cb]+rb;
+    document.getElementById(infoId).textContent='Seleccionado: '+nom;
+    estado.sel[clave]=nom;guarda();
+  }
+  t.addEventListener('pointerdown',e=>{const d=e.target;if(d.tagName!=='TD')return;ini=[+d.dataset.c,+d.dataset.r];arr=permiteRango;pinta(ini[0],ini[1],ini[0],ini[1]);e.preventDefault();});
+  window.addEventListener('pointermove',e=>{if(!arr)return;const d=document.elementFromPoint(e.clientX,e.clientY);if(d&&d.tagName==='TD'&&t.contains(d))pinta(ini[0],ini[1],+d.dataset.c,+d.dataset.r);});
+  window.addEventListener('pointerup',()=>arr=false);
+  // restaurar
+  const s=estado.sel[clave];
+  if(s){const m=s.match(/^([A-H])(\d+)(?::([A-H])(\d+))?$/);if(m){const c1=LET.indexOf(m[1]),r1=+m[2];pinta(c1,r1,m[3]?LET.indexOf(m[3]):c1,m[4]?+m[4]:r1);}}
+}
+
+/* ---------- Guardar y restaurar respuestas ---------- */
+function enlazaRespuestas(){
+  document.querySelectorAll('[data-q]').forEach(el=>{
+    const k=el.dataset.q;
+    if(estado.resp[k]!==undefined)el.value=estado.resp[k];
+    const act=()=>{estado.resp[k]=el.value;guarda();cuenta(el);};
+    el.addEventListener('input',act);el.addEventListener('change',act);cuenta(el);
+  });
+  ['a11','a12'].forEach(n=>{
+    document.querySelectorAll(`input[name=${n}]`).forEach(r=>{
+      if(estado.resp[n]===r.value)r.checked=true;
+      r.addEventListener('change',()=>{estado.resp[n]=r.value;guarda();});
+    });
+  });
+}
+function cuenta(el){
+  if(el.tagName!=='TEXTAREA')return;
+  const c=el.nextElementSibling,min=+el.dataset.min||0,n=el.value.trim().length;
+  if(c&&c.classList.contains('contador')){c.textContent=n+' caracteres'+(n<min?` (mínimo ${min})`:' ✓');c.classList.toggle('ok',n>=min);}
+}
+
+/* ---------- Inicio ---------- */
+const inNombre=document.getElementById('nombre'),btnE=document.getElementById('btnEmpezar');
+inNombre.value=estado.nombre;selG.value=estado.grupo;
+function compruebaInicio(){btnE.disabled=!(inNombre.value.trim().split(/\s+/).length>=2&&selG.value);}
+inNombre.addEventListener('input',compruebaInicio);selG.addEventListener('change',compruebaInicio);compruebaInicio();
+function empezar(){
+  document.getElementById('bloqueInicio').classList.add('oculto');
+  document.getElementById('tarea').classList.remove('oculto');
+  generaPreguntas();enlazaRespuestas();
+}
+btnE.onclick=()=>{
+  estado.nombre=inNombre.value.trim().replace(/\s+/g,' ');estado.grupo=selG.value;
+  estado.empezada=true;if(!estado.inicio)estado.inicio=new Date().toISOString();guarda();empezar();
+};
+if(estado.empezada&&estado.nombre)empezar();
+
+/* ---------- Corrección ---------- */
+const norm=s=>(s||'').toUpperCase().replace(/\s+/g,'');
+function corrige(){
+  const r=estado.resp,items=[];
+  items.push({q:'6. Nombre del rango',tuya:r.a6||'',ok:norm(r.a6)===P.a6,sol:P.a6});
+  items.push({q:'7. Celdas del rango '+P.t7,tuya:r.a7||'',ok:parseInt(r.a7)===P.a7,sol:String(P.a7)});
+  items.push({q:'8. Clic en la celda '+P.a8,tuya:estado.sel.sel8||'',ok:estado.sel.sel8===P.a8,sol:P.a8});
+  items.push({q:'9. Seleccionar el rango '+P.a9,tuya:estado.sel.sel9||'',ok:estado.sel.sel9===P.a9,sol:P.a9});
+  P.tipos.forEach((x,i)=>items.push({q:'10. Tipo de "'+x.dato+'"',tuya:r['a10_'+i]||'',ok:r['a10_'+i]===x.tipo,sol:x.tipo}));
+  items.push({q:'11. Alineación por defecto',tuya:r.a11||'',ok:r.a11===P.a11,sol:P.a11});
+  items.push({q:'12. Valor real del número científico',tuya:r.a12||'',ok:r.a12===P.a12,sol:P.a12});
+  const aciertos=items.filter(i=>i.ok).length;
+  return{items,aciertos,total:items.length,nota:Math.round(aciertos/items.length*100)/10};
+}
+
+/* ---------- PDF ---------- */
+const abiertas=[
+  ['p1','1. ¿Qué es una hoja de cálculo?'],
+  ['p2','2. ¿Qué se puede hacer con una hoja de cálculo?'],
+  ['p3a','3a. Celda'],['p3b','3b. Fila'],['p3c','3c. Columna'],['p3d','3d. Rango'],
+  ['p4','4. Dos ventajas de Google Sheets'],
+  ['p5','5. ¿Para qué la usarías tú?']
+];
+function formatoTiempo(s){const m=Math.floor(s/60);return m+' min '+(s%60)+' s';}
+
+document.getElementById('btnPDF').onclick=()=>{
+  // comprobar que esté todo
+  const faltan=[];
+  abiertas.forEach(([k,t])=>{const el=document.querySelector(`[data-q=${k}]`);if((estado.resp[k]||'').trim().length<(+el.dataset.min||0))faltan.push(t.split('.')[0]);});
+  if(!estado.resp.a6)faltan.push('6');if(!estado.resp.a7)faltan.push('7');if(!estado.sel.sel8)faltan.push('8');if(!estado.sel.sel9)faltan.push('9');
+  P.tipos.forEach((x,i)=>{if(!estado.resp['a10_'+i]&&!faltan.includes('10'))faltan.push('10');});
+  if(!estado.resp.a11)faltan.push('11');if(!estado.resp.a12)faltan.push('12');
+  if(faltan.length&&!confirm('Te faltan o están demasiado cortas estas preguntas: '+[...new Set(faltan)].join(', ')+'.\n\n¿Quieres descargar el PDF igualmente?'))return;
+
+  const c=corrige();
+  document.getElementById('resumen').innerHTML=`<div class="resumen">Parte autocorregible: <b>${c.aciertos} de ${c.total}</b> aciertos → <b>${c.nota.toString().replace('.',',')} / 10</b>. La parte 1 la corrige el profesor.</div>`;
+
+  if(!window.jspdf){aviso('No se ha podido cargar el generador de PDF. Se abrirá la impresión: elige "Guardar como PDF".');setTimeout(()=>window.print(),800);return;}
+  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'mm',format:'a4'});
+  const M=18,W=210-2*M;let y=18;
+  const salto=h=>{if(y+h>280){doc.addPage();y=18;}};
+  const texto=(t,size=10.5,estilo='normal',color=[31,41,51],sangria=0)=>{
+    doc.setFont('helvetica',estilo);doc.setFontSize(size);doc.setTextColor(...color);
+    const lineas=doc.splitTextToSize(String(t),W-sangria);
+    lineas.forEach(l=>{salto(size*0.45);doc.text(l,M+sangria,y);y+=size*0.45;});
+  };
+  // cabecera
+  doc.setFillColor(24,128,56);doc.rect(0,0,210,12,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(10);
+  doc.text('Digitalización 4º ESO · '+CONFIG.profesor,M,8);
+  y=22;texto(CONFIG.titulo,15,'bold',[24,128,56]);y+=2;
+  texto('Alumno/a: '+estado.nombre,11,'bold');
+  texto('Grupo: '+estado.grupo+'      Fecha de entrega: '+new Date().toLocaleString('es-ES'),10);
+  y+=3;
+  // nota
+  doc.setFillColor(230,244,234);salto(12);doc.roundedRect(M,y-4,W,11,2,2,'F');
+  texto('Nota parte autocorregible: '+c.aciertos+' de '+c.total+' aciertos -> '+c.nota.toString().replace('.',',')+' / 10',11,'bold',[24,128,56],3);
+  y+=4;
+  // registro de trabajo
+  texto('Registro de trabajo',11,'bold');
+  texto('Tiempo con la tarea abierta: '+formatoTiempo(estado.segundos)+'   ·   Teclas escritas: '+estado.teclas,9.5,'normal',[95,107,118]);
+  const colorSal=estado.salidas>0?[217,48,37]:[95,107,118];
+  texto('Veces que ha salido de la página: '+estado.salidas+'   ·   Intentos de pegar texto bloqueados: '+estado.pegados,9.5,'normal',colorSal);
+  y+=4;
+  // parte 1
+  texto('Parte 1: Respuestas escritas (corrige el profesor)',12,'bold',[24,128,56]);y+=1;
+  abiertas.forEach(([k,t])=>{
+    y+=1.5;texto(t,10.5,'bold');
+    const v=(estado.resp[k]||'').trim();
+    texto(v||'(sin responder)',10.5,'normal',v?[31,41,51]:[217,48,37],3);
+  });
+  y+=4;
+  // parte 2 y 3
+  texto('Partes 2 y 3: Preguntas autocorregibles',12,'bold',[24,128,56]);y+=1;
+  c.items.forEach(it=>{
+    y+=1;texto(it.q,10,'bold');
+    texto('Respuesta: '+(it.tuya||'(sin responder)')+'   ->   '+(it.ok?'CORRECTA':'INCORRECTA (era: '+it.sol+')'),10,'normal',it.ok?[24,128,56]:[217,48,37],3);
+  });
+  // pie
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(150);doc.text('Página '+i+' de '+n,210-M,290,{align:'right'});}
+  const archivo=(CONFIG.titulo.split(':')[0]+' '+estado.nombre).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'_');
+  doc.save(archivo+'.pdf');
+  aviso('✅ PDF descargado. Súbelo a Classroom.',true);
+};
+</script>
+</body>
+</html>

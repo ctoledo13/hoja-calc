@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Introducción a las hojas de cálculo · Digitalización 4º ESO</title>
+<meta name="author" content="Carlos Alberto Toledo">
+<style>
+  :root{
+    --verde:#188038; --verde-claro:#e6f4ea; --verde-medio:#34a853;
+    --tinta:#1f2933; --gris:#5f6b76; --linea:#d7dde3; --fondo:#f7f9f8;
+    --azul:#1a73e8; --azul-claro:#e8f0fe; --amarillo:#fef7e0; --naranja:#e37400;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Ubuntu,Arial,sans-serif;color:var(--tinta);background:var(--fondo);line-height:1.6}
+  header{background:var(--verde);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header h1{font-size:1.15rem;margin:0;font-weight:600}
+  header small{opacity:.85}
+  .progreso{height:5px;background:#cfe8d6}
+  .progreso div{height:100%;background:var(--verde-medio);transition:width .3s}
+  nav.indice{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px;background:#fff;border-bottom:1px solid var(--linea)}
+  nav.indice button{border:1px solid var(--linea);background:#fff;border-radius:16px;padding:4px 12px;font-size:.85rem;cursor:pointer;color:var(--gris)}
+  nav.indice button.activa{background:var(--verde);color:#fff;border-color:var(--verde)}
+  main{max-width:900px;margin:0 auto;padding:24px 20px 40px}
+  section{display:none;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:28px 30px;animation:entra .25s ease}
+  section.visible{display:block}
+  @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h2{color:var(--verde);margin-top:0;font-size:1.5rem}
+  h3{font-size:1.1rem;margin-bottom:6px}
+  .clave{background:var(--verde-claro);border-left:5px solid var(--verde);padding:12px 16px;border-radius:6px;margin:16px 0}
+  .ojo{background:var(--amarillo);border-left:5px solid var(--naranja);padding:12px 16px;border-radius:6px;margin:16px 0}
+  .botones{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
+  .btn{background:var(--verde);color:#fff;border:none;padding:10px 18px;border-radius:8px;font-size:.95rem;cursor:pointer}
+  .btn.sec{background:#fff;color:var(--verde);border:1px solid var(--verde)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+  .tarjeta{border:1px solid var(--linea);border-radius:10px;padding:14px;cursor:pointer;transition:.2s;background:#fff}
+  .tarjeta:hover{border-color:var(--verde);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .tarjeta b{display:block;margin-bottom:4px}
+  .tarjeta .mas{display:none;color:var(--gris);font-size:.92rem}
+  .tarjeta.abierta .mas{display:block}
+  .tarjeta .pista{font-size:.8rem;color:var(--verde)}
+  .tarjeta.abierta .pista{display:none}
+  table.comp{border-collapse:collapse;width:100%;margin:12px 0;font-size:.93rem}
+  table.comp th,table.comp td{border:1px solid var(--linea);padding:8px 10px;text-align:left}
+  table.comp th{background:var(--verde-claro)}
+  .portada{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .portada svg{flex:1 1 320px;max-width:420px}
+  .portada .txt{flex:1 1 260px}
+  /* mini quiz */
+  .quiz{border:1px dashed var(--verde);border-radius:10px;padding:14px 16px;margin-top:18px;background:#fbfefc}
+  .quiz p{margin:0 0 8px;font-weight:600}
+  .quiz button{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;border:1px solid var(--linea);border-radius:8px;background:#fff;cursor:pointer;font-size:.93rem}
+  .quiz button.bien{background:#e6f4ea;border-color:var(--verde)}
+  .quiz button.mal{background:#fce8e6;border-color:#d93025}
+  .quiz .fb{font-size:.9rem;margin-top:6px;min-height:1.2em}
+  /* interfaz simulada */
+  .gs{border:1px solid #c4c7c5;border-radius:10px;overflow:hidden;font-size:12px;position:relative;background:#fff;user-select:none}
+  .gs .fila{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #e3e3e3;position:relative}
+  .gs .logo{width:22px;height:28px;background:var(--verde-medio);border-radius:3px;position:relative}
+  .gs .logo:after{content:"";position:absolute;inset:8px 5px;border:2px solid #fff;border-radius:1px}
+  .gs .titulo{font-size:14px;color:#202124}
+  .gs .menus span{margin-right:10px;color:#444}
+  .gs .compartir{margin-left:auto;background:#c2e7ff;border-radius:16px;padding:5px 14px;font-weight:600;color:#001d35}
+  .gs .tool{background:#f0f4f9;border-radius:16px;margin:4px 8px;border:none;color:#444}
+  .gs .tool i{display:inline-block;width:16px;height:12px;background:#c9ced4;border-radius:2px;margin-right:6px}
+  .gs .fx{font-style:italic;color:#666;border-right:1px solid #ddd;padding-right:8px}
+  .gs .celdas{display:grid;grid-template-columns:34px repeat(6,1fr);}
+  .gs .celdas div{border-right:1px solid #e3e3e3;border-bottom:1px solid #e3e3e3;height:22px;font-size:11px;display:flex;align-items:center;justify-content:center;color:#555}
+  .gs .celdas .cab{background:#f8f9fa}
+  .gs .celdas .sel{outline:2px solid var(--azul);outline-offset:-2px}
+  .gs .pestanas{display:flex;gap:6px;background:#f8f9fa;padding:6px 10px;border-top:1px solid #e3e3e3;align-items:center}
+  .gs .pestanas span{padding:3px 12px;border-radius:12px;background:#fff;border:1px solid #ddd}
+  .gs .pestanas span.on{background:#e1f0e5;color:var(--verde);border-color:#b7dfc3;font-weight:600}
+  .num{position:absolute;width:24px;height:24px;border-radius:50%;background:#d93025;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 0 3px rgba(217,48,37,.25);z-index:2;animation:late 2s infinite}
+  .num.visto{background:var(--verde);box-shadow:0 0 0 3px rgba(24,128,56,.25);animation:none}
+  @keyframes late{50%{box-shadow:0 0 0 7px rgba(217,48,37,.08)}}
+  .explica{margin-top:12px;padding:12px 16px;border-radius:8px;background:var(--azul-claro);min-height:64px}
+  .explica b{color:var(--azul)}
+  /* rejilla */
+  .rejilla-caja{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  .rejilla{border-collapse:collapse;user-select:none;touch-action:none;font-size:13px}
+  .rejilla td,.rejilla th{border:1px solid #d0d4d8;width:52px;height:26px;text-align:center;padding:0}
+  .rejilla th{background:#f1f3f4;color:#555;font-weight:500;cursor:pointer;width:auto;min-width:30px}
+  .rejilla th:hover{background:#dde3ea}
+  .rejilla td{cursor:cell;background:#fff}
+  .rejilla td.r{background:#d3e3fd}
+  .rejilla td.a{outline:2px solid var(--azul);outline-offset:-2px}
+  .rejilla th.h{background:#d3e3fd;color:#0b57d0;font-weight:700}
+  .panel{flex:1 1 220px;border:1px solid var(--linea);border-radius:10px;padding:14px}
+  .panel .nombre{font-family:Consolas,"Ubuntu Mono",monospace;font-size:1.8rem;color:var(--azul);font-weight:700}
+  /* probador de datos */
+  .probador{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .probador input{font-size:1rem;padding:8px 10px;border:1px solid #aaa;border-radius:6px;width:220px}
+  .celda-demo{width:220px;height:34px;border:2px solid var(--azul);display:flex;align-items:center;padding:0 8px;font-size:1rem;background:#fff;font-family:Arial,sans-serif;overflow:hidden;white-space:nowrap}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .chips button{border:1px solid var(--linea);background:#fff;border-radius:14px;padding:3px 10px;cursor:pointer;font-family:Consolas,monospace}
+  .tipos{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .tipos span{background:var(--verde-claro);color:var(--verde);padding:4px 12px;border-radius:14px;font-weight:600;font-size:.9rem}
+  .cientifico{font-family:Consolas,"Ubuntu Mono",monospace;background:#f1f3f4;padding:2px 6px;border-radius:4px}
+  .enlace-tarea{background:#fff;color:var(--verde);text-decoration:none;font-weight:700;padding:7px 14px;border-radius:8px;font-size:.92rem}
+  .enlace-tarea:hover{background:var(--verde-claro)}
+  .enlace-tarea.grande{display:inline-block;background:var(--verde);color:#fff;font-size:1.05rem;padding:12px 22px;margin-top:6px}
+  .enlace-tarea.grande:hover{background:#136c2e}
+  body.en-tarea .enlace-tarea{display:none}
+  footer{text-align:center;color:var(--gris);font-size:.85rem;padding:20px}
+  @media (max-width:600px){section{padding:20px 16px}.rejilla td{width:36px}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📊 Introducción a las hojas de cálculo</h1>
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <small>Digitalización 4º ESO · Carlos Alberto Toledo</small>
+    <a class="enlace-tarea" href="tarea-hojas-calculo.html">✍️ Actividad inicial</a>
+  </div>
+</header>
+<div class="progreso"><div id="barra"></div></div>
+<nav class="indice" id="indice"></nav>
+
+<main>
+
+<!-- ===================== 0. PORTADA ===================== -->
+<section data-titulo="Inicio">
+  <div class="portada">
+    <svg viewBox="0 0 420 280" role="img" aria-label="Ilustración de una hoja de cálculo con un gráfico de barras">
+      <rect x="10" y="10" width="400" height="260" rx="14" fill="#fff" stroke="#c4c7c5"/>
+      <rect x="10" y="10" width="400" height="34" rx="14" fill="#188038"/>
+      <rect x="10" y="30" width="400" height="14" fill="#188038"/>
+      <circle cx="30" cy="27" r="5" fill="#fff" opacity=".8"/><circle cx="46" cy="27" r="5" fill="#fff" opacity=".6"/><circle cx="62" cy="27" r="5" fill="#fff" opacity=".4"/>
+      <g font-family="Arial" font-size="11" fill="#5f6b76">
+        <rect x="20" y="54" width="200" height="20" fill="#f1f3f4"/>
+        <text x="58" y="68">A</text><text x="118" y="68">B</text><text x="178" y="68">C</text>
+        <g stroke="#e0e3e7">
+          <line x1="20" y1="74" x2="220" y2="74"/><line x1="20" y1="98" x2="220" y2="98"/><line x1="20" y1="122" x2="220" y2="122"/>
+          <line x1="20" y1="146" x2="220" y2="146"/><line x1="20" y1="170" x2="220" y2="170"/><line x1="20" y1="194" x2="220" y2="194"/>
+          <line x1="20" y1="218" x2="220" y2="218"/>
+          <line x1="40" y1="54" x2="40" y2="218"/><line x1="100" y1="54" x2="100" y2="218"/><line x1="160" y1="54" x2="160" y2="218"/><line x1="220" y1="54" x2="220" y2="218"/>
+        </g>
+        <text x="26" y="90">1</text><text x="26" y="114">2</text><text x="26" y="138">3</text><text x="26" y="162">4</text><text x="26" y="186">5</text><text x="26" y="210">6</text>
+        <text x="46" y="90" font-weight="bold" fill="#1f2933">Mes</text><text x="106" y="90" font-weight="bold" fill="#1f2933">Gasto</text>
+        <text x="46" y="114">Ene</text><text x="140" y="114" text-anchor="end">32 €</text>
+        <text x="46" y="138">Feb</text><text x="140" y="138" text-anchor="end">18 €</text>
+        <text x="46" y="162">Mar</text><text x="140" y="162" text-anchor="end">45 €</text>
+        <text x="46" y="186">Abr</text><text x="140" y="186" text-anchor="end">27 €</text>
+        <text x="46" y="210" font-weight="bold" fill="#188038">Total</text><text x="146" y="210" text-anchor="end" font-weight="bold" fill="#188038">122 €</text>
+      </g>
+      <rect x="100" y="98" width="60" height="96" fill="none" stroke="#1a73e8" stroke-width="2.5"/>
+      <g>
+        <line x1="245" y1="230" x2="395" y2="230" stroke="#9aa0a6"/>
+        <rect x="258" y="166" width="24" height="64" fill="#34a853"/>
+        <rect x="292" y="194" width="24" height="36" fill="#34a853" opacity=".75"/>
+        <rect x="326" y="140" width="24" height="90" fill="#188038"/>
+        <rect x="360" y="176" width="24" height="54" fill="#34a853" opacity=".85"/>
+        <text x="320" y="122" font-family="Arial" font-size="12" text-anchor="middle" fill="#1f2933">Gasto mensual</text>
+      </g>
+    </svg>
+    <div class="txt">
+      <h2>Hojas de cálculo</h2>
+      <p>En estos apuntes vas a aprender <b>qué es una hoja de cálculo</b>, para qué sirve, qué programas existen y cómo se organiza por dentro: <b>celdas, filas, columnas y rangos</b>.</p>
+      <p>Hay partes interactivas: haz clic, arrastra y prueba. Al final tendrás que responder la tarea <b>con tus propias palabras</b>.</p>
+      <div class="clave">⏱️ Tiempo de lectura: unos 20 minutos.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 1. QUÉ ES ===================== -->
+<section data-titulo="1. ¿Qué es?">
+  <h2>1. ¿Qué es una hoja de cálculo?</h2>
+  <p>En casi todas las empresas hay que trabajar con <b>muchísimos números</b>: mediciones, contabilidad, cuentas bancarias, nóminas, ventas… Hacer todo eso a mano o con calculadora sería lentísimo y fácil equivocarse. Para eso se usa la hoja de cálculo.</p>
+  <div class="clave">
+    <b>Una hoja de cálculo</b> es un programa que sirve para <b>organizar, manipular y analizar datos en forma de tabla</b>. Está formada por una cuadrícula de <b>celdas</b>, colocadas en <b>filas y columnas</b>. Cada celda puede contener un <b>valor</b> (un número o un texto), una <b>fórmula</b> o una <b>función</b>.
+  </div>
+  <h3>¿Qué se puede hacer con ella?</h3>
+  <p>Haz clic en cada tarjeta:</p>
+  <div class="tarjetas">
+    <div class="tarjeta"><b>🗂️ Organizar datos</b><span class="pista">Ver más ▸</span><span class="mas">Guardar mucha información ordenada en tablas: listas de alumnos, productos, notas, gastos…</span></div>
+    <div class="tarjeta"><b>🧮 Hacer cálculos</b><span class="pista">Ver más ▸</span><span class="mas">Sumar, restar, multiplicar, sacar medias… y si cambias un dato, el resultado se recalcula solo.</span></div>
+    <div class="tarjeta"><b>📈 Crear gráficos</b><span class="pista">Ver más ▸</span><span class="mas">Convertir los números en gráficos de barras, de sectores o de líneas para entenderlos de un vistazo.</span></div>
+    <div class="tarjeta"><b>🖼️ Insertar otros elementos</b><span class="pista">Ver más ▸</span><span class="mas">Añadir imágenes, comentarios, enlaces o casillas de verificación.</span></div>
+  </div>
+  <div class="ojo">💡 <b>La gran ventaja:</b> una calculadora te da un resultado y lo olvida. Una hoja de cálculo <b>guarda los datos y las operaciones</b>, así que puedes cambiar un número y todo lo demás se actualiza automáticamente.</div>
+  <div class="quiz" data-ok="1">
+    <p>¿Lo has pillado? ¿Qué puede contener una celda?</p>
+    <button>Solo números</button>
+    <button>Un valor (número o texto), una fórmula o una función</button>
+    <button>Solo imágenes y gráficos</button>
+    <div class="fb"></div>
+  </div>
+</section>
+
+<!-- ===================== 2. PROGRAMAS ===================== -->
+<section data-titulo="2. Programas">
+  <h2>2. Programas de hojas de cálculo</h2>
+  <p>Hay varios programas de hojas de cálculo. Los tres más usados son:</p>
+  <table class="comp">
+    <tr><th>Programa</th><th>Paquete (suite)</th><th>¿Gratis?</th><th>¿Cómo se usa?</th><th>Formato propio</th></tr>
+    <tr><td><b>Excel</b></td><td>Microsoft Office</td><td>No, de pago</td><td>Se instala en el ordenador</td><td>.xlsx</td></tr>
+    <tr><td><b>Calc</b></td><td>LibreOffice</td><td>Sí, y es software libre</td><td>Se instala en el ordenador (ya lo tenéis en Ubuntu)</td><td>.ods</td></tr>
+    <tr><td><b>Google Sheets</b><br><small>(Hojas de cálculo de Google)</small></td><td>Google</td><td>Sí</td><td>Online, desde el navegador</td><td>Se guarda en Google Drive</td></tr>
+  </table>
+  <p>Excel es la más conocida. Calc es totalmente compatible con Excel y además gratuita. En clase usaremos <b>Google Sheets</b>, que es la que más se está extendiendo en institutos y empresas.</p>
+  <h3>Ventajas de Google Sheets</h3>
+  <div class="tarjetas">
+    <div class="tarjeta"><b>💾 No hay que instalarla</b><span class="pista">Ver más ▸</span><span class="mas">No ocupa espacio en tu dispositivo: solo necesitas un navegador de Internet.</span></div>
+    <div class="tarjeta"><b>💻📱 Multiplataforma</b><span class="pista">Ver más ▸</span><span class="mas">Funciona en Windows, Mac, Linux, tablets y móviles (también tiene app).</span></div>
+    <div class="tarjeta"><b>🔄 Compatible</b><span class="pista">Ver más ▸</span><span class="mas">Puede abrir, editar y guardar archivos de Excel (.xlsx) y de Calc (.ods).</span></div>
+    <div class="tarjeta"><b>👥 Trabajo cooperativo</b><span class="pista">Ver más ▸</span><span class="mas">Varias personas pueden trabajar en el mismo documento a la vez, cada una desde su ordenador.</span></div>
+    <div class="tarjeta"><b>☁️ Guardado automático</b><span class="pista">Ver más ▸</span><span class="mas">Se guarda sola en la nube cada vez que haces un cambio. No pierdes el trabajo si se apaga el ordenador.</span></div>
+  </div>
+  <div class="quiz" data-ok="2">
+    <p>Tu grupo tiene que hacer el presupuesto de una excursión y cada uno está en su casa. ¿Qué ventaja de Google Sheets os viene mejor?</p>
+    <button>Que alinea los números a la derecha</button>
+    <button>Que es de pago</button>
+    <button>Que permite trabajar varias personas a la vez en el mismo documento</button>
+    <div class="fb"></div>
+  </div>
+</section>
+
+<!-- ===================== 3. UTILIDADES ===================== -->
+<section data-titulo="3. Utilidades">
+  <h2>3. ¿Para qué se usan en la vida real?</h2>
+  <h3>En el mundo profesional</h3>
+  <div class="tarjetas">
+    <div class="tarjeta"><b>📦 Gestión de inventarios</b><span class="pista">Ver más ▸</span><span class="mas">Llevar la cuenta de los productos que hay en el almacén, las ventas y lo que vale todo el stock.</span></div>
+    <div class="tarjeta"><b>💶 Presupuestos</b><span class="pista">Ver más ▸</span><span class="mas">Apuntar ingresos y gastos, calcular el dinero disponible y prever cómo irán las cuentas.</span></div>
+    <div class="tarjeta"><b>🛒 Datos de ventas</b><span class="pista">Ver más ▸</span><span class="mas">Registrar qué se vende y calcular el volumen de ventas, el margen de beneficio y la rentabilidad.</span></div>
+    <div class="tarjeta"><b>🏦 Análisis financiero</b><span class="pista">Ver más ▸</span><span class="mas">Calcular cuánto se paga de un préstamo cada mes, simular inversiones, etc.</span></div>
+  </div>
+  <h3>En tu día a día</h3>
+  <div class="tarjetas">
+    <div class="tarjeta"><b>📅 Organizar tus tareas</b><span class="pista">Ver más ▸</span><span class="mas">Un horario semanal con exámenes, entrenamientos y deberes para gestionar mejor tu tiempo.</span></div>
+    <div class="tarjeta"><b>🪙 Controlar tus gastos</b><span class="pista">Ver más ▸</span><span class="mas">Apuntar en qué gastas tu dinero para no quedarte sin nada a mitad de mes.</span></div>
+    <div class="tarjeta"><b>📚 Seguir tus notas</b><span class="pista">Ver más ▸</span><span class="mas">Apuntar las notas de cada asignatura y que la hoja calcule tu media automáticamente.</span></div>
+    <div class="tarjeta"><b>👥 Trabajos en grupo</b><span class="pista">Ver más ▸</span><span class="mas">Repartir tareas, poner fechas límite y ver quién ha terminado su parte.</span></div>
+    <div class="tarjeta"><b>🎒 Presupuesto de un viaje o evento</b><span class="pista">Ver más ▸</span><span class="mas">Sumar transporte, alojamiento, comida y actividades para saber cuánto cuesta por persona.</span></div>
+  </div>
+  <div class="ojo">✍️ <b>Piensa:</b> en la tarea te voy a preguntar para qué usarías <b>tú</b> una hoja de cálculo. Ve pensando en un ejemplo de tu vida.</div>
+</section>
+
+<!-- ===================== 4. PRIMEROS PASOS ===================== -->
+<section data-titulo="4. Primeros pasos">
+  <h2>4. Primeros pasos con Google Sheets</h2>
+  <p>Para usar Google Sheets necesitas una cuenta de Google. <b>Tu cuenta del instituto (@alu.murciaeduca.es) sirve.</b> Hay tres formas de crear una hoja nueva:</p>
+  <div class="tarjetas">
+    <div class="tarjeta abierta"><b>1️⃣ Desde Google Drive</b><span class="mas">Entra en Drive, pulsa <b>+ Nuevo</b> y elige <b>Hojas de cálculo de Google</b>.</span></div>
+    <div class="tarjeta abierta"><b>2️⃣ Desde las aplicaciones de Google</b><span class="mas">Abre el menú de aplicaciones (los 9 puntos) y elige Hojas de cálculo. Verás tus hojas ordenadas por fecha; pulsa <b>+</b> para crear una nueva.</span></div>
+    <div class="tarjeta abierta"><b>3️⃣ El atajo</b><span class="mas">Escribe <span class="cientifico">sheets.new</span> en la barra del navegador y se abre una hoja nueva al momento.</span></div>
+  </div>
+  <div class="quiz" data-ok="0">
+    <p>¿Qué tienes que escribir en el navegador para crear directamente una hoja nueva?</p>
+    <button>sheets.new</button>
+    <button>excel.com</button>
+    <button>nueva.hoja</button>
+    <div class="fb"></div>
+  </div>
+</section>
+
+<!-- ===================== 5. INTERFAZ ===================== -->
+<section data-titulo="5. La interfaz">
+  <h2>5. La interfaz de Google Sheets</h2>
+  <p>Pulsa en cada <b>número rojo</b> para descubrir qué es cada parte de la ventana. Se pondrá verde cuando lo hayas visto.</p>
+  <div class="gs" id="gs">
+    <div class="fila"><div class="logo"></div><div><div class="titulo">Hoja de cálculo sin título ☆ 📁</div><div class="menus"><span>Archivo</span><span>Editar</span><span>Ver</span><span>Insertar</span><span>Formato</span><span>Datos</span><span>Herramientas</span></div></div><div class="compartir">🔒 Compartir</div></div>
+    <div class="fila tool"><i></i><i></i><i></i><i></i> <span>100% · € · % · Arial · 10 · <b>B</b> <em>I</em> · bordes · color</span></div>
+    <div class="fila"><span class="fx">A1</span><span class="fx">fx</span><span style="color:#999">Aquí ves y escribes el contenido de la celda</span></div>
+    <div class="celdas" id="miniCeldas"></div>
+    <div class="pestanas"><b style="font-size:16px">+</b><span class="on">Hoja 1</span><span>Hoja 2</span><small style="margin-left:auto;margin-right:34px;color:#5f6b76">☁️ Guardado en Drive</small></div>
+    <!-- números -->
+    <div class="num" style="left:250px;top:4px" data-n="1">1</div>
+    <div class="num" style="left:470px;top:24px" data-n="2">2</div>
+    <div class="num" style="right:120px;top:10px" data-n="6">6</div>
+    <div class="num" style="left:4px;top:56px" data-n="3">3</div>
+    <div class="num" style="left:4px;top:92px" data-n="4">4</div>
+    <div class="num" style="left:46%;top:160px" data-n="5">5</div>
+    <div class="num" style="left:140px;bottom:6px" data-n="7">7</div>
+    <div class="num" style="right:10px;bottom:6px" data-n="8">8</div>
+  </div>
+  <div class="explica" id="explica">👆 Pulsa un número para empezar. <span id="vistos"></span></div>
+</section>
+
+<!-- ===================== 6. CELDAS ===================== -->
+<section data-titulo="6. Celdas y rangos">
+  <h2>6. Celdas, filas, columnas y rangos</h2>
+  <p>La hoja de cálculo es una cuadrícula de rectángulos llamados <b>celdas</b>, organizadas en <b>columnas</b> y <b>filas</b>:</p>
+  <div class="tarjetas">
+    <div class="tarjeta abierta"><b>⬇️ Columna</b><span class="mas">Celdas que están <b>una encima de otra</b>. Se nombran con <b>letras</b>: A, B, C…</span></div>
+    <div class="tarjeta abierta"><b>➡️ Fila</b><span class="mas">Celdas que están <b>una al lado de otra</b>. Se nombran con <b>números</b>: 1, 2, 3…</span></div>
+    <div class="tarjeta abierta"><b>🔲 Celda</b><span class="mas">El cruce de una columna y una fila. Se nombra con <b>la letra de la columna y luego el número de la fila</b>: A1, C4, F12…</span></div>
+    <div class="tarjeta abierta"><b>🟦 Rango</b><span class="mas">Un <b>bloque de celdas</b> seleccionadas. Se nombra con la celda de <b>arriba a la izquierda</b>, <b>dos puntos</b> y la celda de <b>abajo a la derecha</b>: B2:C7.</span></div>
+  </div>
+  <div class="ojo">⚠️ Siempre <b>primero la letra y después el número</b>. Se dice <b>C4</b>, nunca “4C”. Y hay muchísimas más celdas de las que ves en pantalla: ¡más de un millón de filas en Excel!</div>
+  <h3>🖱️ Pruébalo</h3>
+  <p>Haz clic en una celda, <b>arrastra</b> para seleccionar un rango, o pulsa en una <b>letra</b> o un <b>número</b> para seleccionar una columna o una fila entera.</p>
+  <div class="rejilla-caja">
+    <table class="rejilla" id="rejilla"></table>
+    <div class="panel">
+      <div style="color:var(--gris);font-size:.9rem" id="tipoSel">Has seleccionado:</div>
+      <div class="nombre" id="nombreSel">—</div>
+      <div id="detalleSel" style="font-size:.92rem;color:var(--gris)"></div>
+    </div>
+  </div>
+  <div class="quiz" data-ok="1">
+    <p>Seleccionas desde la celda C3 hasta la E8. ¿Cómo se llama ese rango?</p>
+    <button>3C:8E</button>
+    <button>C3:E8</button>
+    <button>C3-E8</button>
+    <div class="fb"></div>
+  </div>
+  <div class="ojo">🧮 <b>Truco para contar las celdas de un rango:</b> multiplica el número de columnas por el número de filas. El rango B2:C7 tiene 2 columnas (B y C) y 6 filas (de la 2 a la 7): <b>2 × 6 = 12 celdas</b>. ¡Compruébalo arrastrando en la cuadrícula!</div>
+</section>
+
+<!-- ===================== 7. TIPOS DE DATOS ===================== -->
+<section data-titulo="7. Tipos de datos">
+  <h2>7. Tipos de datos y formato de celdas</h2>
+  <p>En cada celda se pueden escribir distintos <b>tipos de datos</b> (también llamados <b>formatos</b>):</p>
+  <div class="tipos"><span>Números</span><span>Porcentajes</span><span>Monedas</span><span>Fecha</span><span>Tiempo (hora)</span><span>Científico</span><span>Texto</span></div>
+  <p>Para escribir un dato: <b>selecciona la celda</b>, escribe y pulsa <b>Enter</b> (o haz clic en otra celda).</p>
+  <div class="clave">Al pulsar Enter, Google Sheets intenta adivinar si lo que has escrito es un <b>número</b> o un <b>texto</b>:
+    <ul style="margin:6px 0 0">
+      <li>Los <b>números</b> (y fechas, horas, porcentajes, monedas) se alinean a la <b>derecha</b>.</li>
+      <li>Los <b>textos</b> se alinean a la <b>izquierda</b>.</li>
+    </ul>
+    Además, intenta darle un formato. Por ejemplo, si escribes <span class="cientifico">24-6-01</span>, lo convierte en la fecha <span class="cientifico">24/06/01</span>.
+  </div>
+  <h3>🧪 Laboratorio: ¿cómo lo interpretará Sheets?</h3>
+  <p>Escribe algo y pulsa <b>Enter</b>, o prueba con los ejemplos:</p>
+  <div class="chips" id="chips">
+    <button>24-6-01</button><button>Hola</button><button>3,75</button><button>15%</button><button>12,50 €</button><button>09:30</button><button>5734780000000</button><button>Calle Mayor 5</button>
+  </div>
+  <div class="probador">
+    <input id="entrada" placeholder="Escribe aquí y pulsa Enter" autocomplete="off">
+    <span>➜</span>
+    <div class="celda-demo" id="celdaDemo"></div>
+  </div>
+  <p id="resultadoTipo" style="min-height:1.6em;font-weight:600;color:var(--verde)"></p>
+
+  <h3>El formato científico</h3>
+  <p>Si un número es tan grande que no cabe en la celda, Sheets lo muestra en <b>formato científico</b>, por ejemplo: <span class="cientifico">5,73478E+9</span>.</p>
+  <div class="clave"><span class="cientifico">E+9</span> significa <b>“multiplicar por 10 elevado a 9”</b>, es decir, por un 1 seguido de 9 ceros (1.000.000.000).<br>
+  Truco: mueve la coma <b>9 posiciones a la derecha</b> → 5,73478E+9 = <b>5.734.780.000</b></div>
+
+  <h3>Dar formato a las celdas</h3>
+  <p>Desde el menú <b>Formato</b> (o la barra de herramientas) puedes cambiar el tipo y tamaño de letra, la alineación, el color… Dos opciones muy útiles:</p>
+  <div class="tarjetas">
+    <div class="tarjeta abierta"><b>🔗 Combinar celdas</b><span class="mas"><b>Formato → Combinar celdas</b> une un rango en una sola celda. Muy útil para los títulos.</span></div>
+    <div class="tarjeta abierta"><b>🔳 Bordes</b><span class="mas">El botón de bordes de la barra de herramientas añade bordes a las celdas, eligiendo color, forma y grosor.</span></div>
+  </div>
+  <div class="quiz" data-ok="2">
+    <p>Escribes <b>Calle Mayor 5</b> en una celda. ¿Hacia dónde lo alinea Sheets?</p>
+    <button>A la derecha, porque tiene un número</button>
+    <button>Al centro</button>
+    <button>A la izquierda, porque es un texto</button>
+    <div class="fb"></div>
+  </div>
+  <div class="ojo" style="margin-top:22px">✅ <b>¡Has terminado los apuntes!</b> Ahora haz la tarea de introducción. Recuerda: se responde <b>escribiendo con tus palabras</b>, no se puede pegar.<br>
+    <a class="enlace-tarea grande" href="tarea-hojas-calculo.html">✍️ Ir a la actividad inicial</a></div>
+</section>
+
+</main>
+<footer>Apuntes de Digitalización 4º ESO · Carlos Alberto Toledo</footer>
+
+<script>
+/* Si los apuntes se abren dentro de la tarea, se ocultan los botones de la actividad */
+try{if(window.self!==window.top)document.body.classList.add('en-tarea');}catch(e){document.body.classList.add('en-tarea');}
+/* ---------- Navegación por secciones ---------- */
+const secciones=[...document.querySelectorAll('main section')];
+const indice=document.getElementById('indice');
+let actual=0;
+secciones.forEach((s,i)=>{
+  const b=document.createElement('button');b.textContent=s.dataset.titulo;b.onclick=()=>ir(i);indice.appendChild(b);
+  const nav=document.createElement('div');nav.className='botones';
+  nav.innerHTML=`<button class="btn sec" ${i===0?'disabled':''}>◂ Anterior</button><button class="btn" ${i===secciones.length-1?'disabled':''}>Siguiente ▸</button>`;
+  nav.children[0].onclick=()=>ir(i-1);nav.children[1].onclick=()=>ir(i+1);
+  s.appendChild(nav);
+});
+function ir(i){
+  if(i<0||i>=secciones.length)return;
+  secciones[actual].classList.remove('visible');indice.children[actual].classList.remove('activa');
+  actual=i;secciones[i].classList.add('visible');indice.children[i].classList.add('activa');
+  document.getElementById('barra').style.width=((i)/(secciones.length-1)*100)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+  try{history.replaceState(null,'','#'+i)}catch(e){}
+}
+ir(Math.min(parseInt((location.hash||'#0').slice(1))||0,secciones.length-1));
+
+/* ---------- Tarjetas desplegables ---------- */
+document.querySelectorAll('.tarjeta').forEach(t=>t.addEventListener('click',()=>t.classList.add('abierta')));
+
+/* ---------- Mini quiz ---------- */
+document.querySelectorAll('.quiz').forEach(q=>{
+  const ok=+q.dataset.ok, bs=[...q.querySelectorAll('button')], fb=q.querySelector('.fb');
+  bs.forEach((b,i)=>b.onclick=()=>{
+    bs.forEach(x=>x.classList.remove('bien','mal'));
+    if(i===ok){b.classList.add('bien');fb.textContent='✅ ¡Correcto!';}
+    else{b.classList.add('mal');fb.textContent='❌ Vuelve a leer la sección e inténtalo otra vez.';}
+  });
+});
+
+/* ---------- Interfaz simulada ---------- */
+const mc=document.getElementById('miniCeldas');
+const cols=['','A','B','C','D','E','F'];
+for(let r=0;r<6;r++)for(let c=0;c<7;c++){
+  const d=document.createElement('div');
+  if(r===0)d.className='cab',d.textContent=cols[c];
+  else if(c===0)d.className='cab',d.textContent=r;
+  if(r===1&&c===1)d.classList.add('sel');
+  mc.appendChild(d);
+}
+const partes={
+  1:['Título del documento','Haz clic sobre él para cambiarle el nombre. Al lado está la estrella ☆ para destacarlo y la carpeta 📁 para moverlo a otra carpeta de tu Drive.'],
+  2:['Menús','Archivo, Editar, Ver, Insertar, Formato… Son parecidos a los de un procesador de textos como Google Docs.'],
+  3:['Barra de herramientas','Tiene los botones de las funciones más usadas (negrita, color, bordes, formato de moneda o porcentaje…). Todo lo que hay aquí también está en los menús.'],
+  4:['Barra de fórmulas','Muestra el nombre de la celda seleccionada (A1) y su contenido. Desde aquí también puedes escribir en la celda.'],
+  5:['Espacio de edición (celdas)','La cuadrícula de rectángulos donde escribes los datos. Cada rectángulo es una celda. La celda con el borde azul es la que está seleccionada.'],
+  6:['Botón Compartir','Para que otras personas vean o editen la hoja contigo. También puedes añadir comentarios a lo que escriben los demás.'],
+  7:['Pestañas de hojas','Un mismo archivo puede tener varias hojas. Con el + creas una nueva; con clic derecho puedes borrarlas o cambiarles el nombre.'],
+  8:['Guardado automático','No existe el botón “Guardar”: Google Sheets guarda solo cada cambio en tu Drive.']
+};
+const vistos=new Set();
+document.querySelectorAll('.num').forEach(n=>n.onclick=()=>{
+  const k=n.dataset.n;n.classList.add('visto');vistos.add(k);
+  document.getElementById('explica').innerHTML=`<b>${k}. ${partes[k][0]}</b><br>${partes[k][1]}<br><small>Has descubierto ${vistos.size} de 8 partes${vistos.size===8?' 🎉':''}</small>`;
+});
+
+/* ---------- Rejilla de selección ---------- */
+const rej=document.getElementById('rejilla');
+const LET='ABCDEFGH', NF=10;
+let html='<tr><th></th>'+[...LET].map((l,i)=>`<th data-c="${i}">${l}</th>`).join('')+'</tr>';
+for(let r=1;r<=NF;r++){html+=`<tr><th data-r="${r}">${r}</th>`+[...LET].map((l,i)=>`<td data-c="${i}" data-r="${r}"></td>`).join('')+'</tr>';}
+rej.innerHTML=html;
+let ini=null,arrastrando=false;
+function pinta(c1,r1,c2,r2,tipo){
+  const [ca,cb]=[Math.min(c1,c2),Math.max(c1,c2)],[ra,rb]=[Math.min(r1,r2),Math.max(r1,r2)];
+  rej.querySelectorAll('td').forEach(td=>{const c=+td.dataset.c,r=+td.dataset.r;
+    td.classList.toggle('r',c>=ca&&c<=cb&&r>=ra&&r<=rb);td.classList.toggle('a',c===c1&&r===r1);});
+  rej.querySelectorAll('th').forEach(th=>{const c=th.dataset.c,r=th.dataset.r;
+    th.classList.toggle('h',(c!==undefined&&+c>=ca&&+c<=cb)||(r!==undefined&&+r>=ra&&+r<=rb));});
+  const n=(cb-ca+1)*(rb-ra+1);
+  const tS=document.getElementById('tipoSel'),nS=document.getElementById('nombreSel'),dS=document.getElementById('detalleSel');
+  if(tipo==='col'){tS.textContent='Has seleccionado la columna:';nS.textContent=LET[c1];dS.textContent='Todas las celdas con la letra '+LET[c1]+', una encima de otra.';}
+  else if(tipo==='fila'){tS.textContent='Has seleccionado la fila:';nS.textContent=r1;dS.textContent='Todas las celdas con el número '+r1+', una al lado de otra.';}
+  else if(n===1){tS.textContent='Has seleccionado la celda:';nS.textContent=LET[c1]+r1;dS.textContent='Columna '+LET[c1]+', fila '+r1+'.';}
+  else{tS.textContent='Has seleccionado el rango:';nS.textContent=LET[ca]+ra+':'+LET[cb]+rb;
+    dS.textContent=`${cb-ca+1} columna(s) × ${rb-ra+1} fila(s) = ${n} celdas`;}
+}
+function celdaDe(e){const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.tagName==='TD'&&rej.contains(t)?t:null;}
+rej.addEventListener('pointerdown',e=>{
+  const t=e.target;
+  if(t.tagName==='TH'){
+    if(t.dataset.c!==undefined){const c=+t.dataset.c;pinta(c,1,c,NF,'col');}
+    else if(t.dataset.r!==undefined){const r=+t.dataset.r;pinta(0,r,LET.length-1,r,'fila');}
+    return;
+  }
+  if(t.tagName!=='TD')return;
+  ini=[+t.dataset.c,+t.dataset.r];arrastrando=true;pinta(ini[0],ini[1],ini[0],ini[1]);e.preventDefault();
+});
+window.addEventListener('pointermove',e=>{if(!arrastrando)return;const t=celdaDe(e);if(t)pinta(ini[0],ini[1],+t.dataset.c,+t.dataset.r);});
+window.addEventListener('pointerup',()=>arrastrando=false);
+pinta(0,1,0,1);
+
+/* ---------- Laboratorio de tipos de datos ---------- */
+function interpreta(v){
+  v=v.trim(); if(!v)return null;
+  let m;
+  if(m=v.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2}|\d{4})$/)){
+    const d=+m[1],mes=+m[2]; if(d>=1&&d<=31&&mes>=1&&mes<=12)
+      return{tipo:'Fecha',mostrar:String(d).padStart(2,'0')+'/'+String(mes).padStart(2,'0')+'/'+m[3],der:true,nota:'Lo ha convertido en fecha con barras.'};
+  }
+  if(m=v.match(/^(\d{1,2}):(\d{2})(:\d{2})?$/)) if(+m[1]<24&&+m[2]<60)
+    return{tipo:'Tiempo (hora)',mostrar:v,der:true,nota:'Lo reconoce como una hora.'};
+  if(/^-?\d+([.,]\d+)?\s?%$/.test(v))return{tipo:'Porcentaje',mostrar:v.replace(/\s/,''),der:true,nota:'Es un número con formato de porcentaje.'};
+  if(/^-?\d+([.,]\d+)?\s?€$/.test(v)||/^€\s?\d+([.,]\d+)?$/.test(v)){
+    const n=parseFloat(v.replace(/[€\s]/g,'').replace(',','.'));
+    return{tipo:'Moneda',mostrar:n.toFixed(2).replace('.',',')+' €',der:true,nota:'Es un número con formato de moneda (euros).'};}
+  if(/^-?\d+(,\d+)?$/.test(v)){
+    const digitos=v.replace(/[-,]/g,'').length;
+    if(digitos>11){
+      const n=parseFloat(v.replace(',','.'));const exp=Math.floor(Math.log10(Math.abs(n)));
+      const man=(n/Math.pow(10,exp)).toFixed(5).replace(/0+$/,'').replace('.',',');
+      return{tipo:'Científico',mostrar:man+'E+'+exp,der:true,nota:'Es tan grande que no cabe: lo muestra en formato científico.'};
+    }
+    return{tipo:'Número',mostrar:v,der:true,nota:'Es un número: se alinea a la derecha.'};
+  }
+  if(/^-?\d+([.,]\d+)?E[+-]?\d+$/i.test(v))return{tipo:'Científico',mostrar:v.toUpperCase(),der:true,nota:'Ya está escrito en formato científico.'};
+  return{tipo:'Texto',mostrar:v,der:false,nota:'No es un número: lo trata como texto y lo alinea a la izquierda.'};
+}
+const ent=document.getElementById('entrada'),cd=document.getElementById('celdaDemo'),rt=document.getElementById('resultadoTipo');
+function prueba(v){const r=interpreta(v);if(!r)return;cd.textContent=r.mostrar;cd.style.justifyContent=r.der?'flex-end':'flex-start';
+  rt.textContent=`Tipo: ${r.tipo} · Alineación: ${r.der?'derecha':'izquierda'} · ${r.nota}`;}
+ent.addEventListener('keydown',e=>{if(e.key==='Enter')prueba(ent.value);});
+document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{ent.value=b.textContent;prueba(b.textContent);});
+</script>
+</body>
+</html>
